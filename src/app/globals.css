@@ -1,0 +1,272 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #0b1020;
+  --color-abyss: #070a15;
+  --color-panel: #121a2e;
+  --color-panel-deep: #0e1428;
+  --color-raised: #1a2440;
+  --color-edge: #1e2843;
+  --color-edge-2: #26304d;
+  --color-edge-3: #3a4670;
+  --color-ink: #f2ead8;
+  --color-ink-2: #c9cee4;
+  --color-ink-3: #a9b1cf;
+  --color-muted: #7d87a8;
+  --color-portrait: #e8dcc2;
+  --color-accent: #e8b04b;
+  --color-parent: #9da9e8;
+  --color-spouse: #f0c987;
+  --color-child: #6fd3b5;
+
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --radius-control: 12px;
+  --radius-card: 14px;
+  --radius-panel: 20px;
+}
+
+/* Bezpečné okraje iPhonu (výrez, pruh domovského gesta) – platia vďaka viewport-fit=cover. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --tab-bar-h: calc(76px + var(--safe-b));
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-night);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    padding-left: var(--safe-l);
+    padding-right: var(--safe-r);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  input::placeholder {
+    color: var(--color-muted);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* iOS Safari pri focuse priblíži stránku, ak má pole písmo menšie ako 16 px. Mimo vrstiev, aby to prebilo utility. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Celoobrazovkové prekrytia (lightbox, náhľad, hľadanie): odsadenie --safe-pad (16 px), ale nikdy pod výrez či pruh gesta. */
+.safe-pad {
+  padding: max(var(--safe-pad, 1rem), var(--safe-t)) max(var(--safe-pad, 1rem), var(--safe-r))
+    max(var(--safe-pad, 1rem), var(--safe-b)) max(var(--safe-pad, 1rem), var(--safe-l));
+}
+
+/* Vodorovne posúvané pásy (albumy, filtre, tváre): bez viditeľného posuvníka. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Súhvezdie: veľkosť uzlov nezávislá od priblíženia a sémantický zoom (Rod / Rodina / Detail). */
+.constellation .star {
+  cursor: pointer;
+  outline: none;
+  transform: scale(var(--node-scale, 1));
+  transition: opacity 200ms ease-out;
+}
+.constellation .star[data-dim] {
+  opacity: 0.35;
+}
+.constellation .star .dot {
+  transition: transform 200ms ease-out;
+}
+.constellation .star:hover .dot,
+.constellation .star:focus-visible .dot {
+  transform: scale(1.15);
+}
+.constellation .star:focus-visible .dot {
+  filter: drop-shadow(0 0 6px var(--color-accent));
+}
+.constellation .lbl {
+  transition: opacity 200ms ease-out;
+}
+.constellation[data-level="rod"] .lbl,
+.constellation[data-level="rodina"] .lbl.far {
+  opacity: 0;
+  visibility: hidden;
+}
+.constellation .detail-only {
+  display: none;
+}
+.constellation[data-level="detail"] .detail-only {
+  display: inline;
+}
+.constellation[data-level="detail"] .not-detail {
+  display: none;
+}
+.constellation .relation-path {
+  filter: drop-shadow(0 0 6px rgb(232 176 75 / 0.6));
+}
+/* Popisy hviezd: mobilná a desktopová varianta sú obe v DOM, zobrazí sa podľa šírky. */
+.constellation .lbl-compact {
+  display: none;
+}
+@media (max-width: 767px) {
+  .constellation .lbl-wide {
+    display: none;
+  }
+  .constellation .lbl-compact {
+    display: inline;
+  }
+}
+
+/* Export stromu do PDF cez tlač: tmavé pozadie aj farby tak, ako na obrazovke, na šírku. */
+@media print {
+  @page {
+    size: A3 landscape;
+    margin: 10mm;
+  }
+  html,
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* Intro súhvezdia (~3 s, len prvýkrát): obloha sa rozsvieti, hviezdy po dráhach, potom čiary a mená. */
+@keyframes intro-star {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+.constellation[data-intro] .sky circle {
+  animation: intro-fade 1200ms ease-out both;
+  animation-delay: var(--d);
+}
+.constellation[data-intro] .star .dot {
+  animation: intro-star 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--ring), 6) * 260ms + 200ms);
+}
+.constellation[data-intro] .star .lbl:not(.far) {
+  animation: intro-fade 500ms ease-out both;
+  animation-delay: calc(min(var(--ring), 6) * 260ms + 550ms);
+}
+.constellation[data-intro] .edge {
+  animation: intro-fade 700ms ease-out both;
+  animation-delay: calc(min(var(--ring), 6) * 260ms + 380ms);
+}
+
+/* Textové stránky (návod): zobrazenie aj editor Tiptap zdieľajú rovnaké štýly. */
+.page-content {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-ink-2);
+}
+.page-content > * + * {
+  margin-top: 1em;
+}
+.page-content h2 {
+  margin-top: 1.6em;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+.page-content h3 {
+  margin-top: 1.4em;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+/* Text vložený pod nadpis sekcie (príbeh na profile) – vlastné nadpisy menšie než nadpis sekcie. */
+.page-content-nested h2 {
+  font-size: 24px;
+}
+.page-content-nested h3 {
+  font-size: 20px;
+}
+.page-content > :first-child {
+  margin-top: 0;
+}
+.page-content strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.page-content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page-content ul,
+.page-content ol {
+  padding-left: 1.4em;
+}
+.page-content ul {
+  list-style: disc;
+}
+.page-content ol {
+  list-style: decimal;
+}
+.page-content li + li,
+.page-content li > ul,
+.page-content li > ol {
+  margin-top: 0.35em;
+}
+.page-content li::marker {
+  color: var(--color-ink-3);
+}
+.page-content blockquote {
+  border-left: 2px solid var(--color-accent);
+  padding-left: 1em;
+  color: var(--color-ink-3);
+  font-style: italic;
+}
+.page-content hr {
+  border: 0;
+  border-top: 1px solid var(--color-edge-2);
+  margin: 2em 0;
+}

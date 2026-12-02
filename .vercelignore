@@ -1,0 +1,8 @@
+# Export hárku s kontaktmi a lokálne tajomstvá sa na Vercel nenahrávajú.
+/data/
+.env*
+!.env.example
+.neon
+.claude/
+node_modules/
+.next/

@@ -1,0 +1,9 @@
+{
+  "rootFolderId": "<ID-korenoveho-priecinka-na-Drive>",
+  "comment": "Priečinok na Drive → legacy_id osôb (ID z hárku Osoby). Prvá osoba v poli je hlavná (media.person_id). Skopíruj ako scripts/drive-folders.json a uprav.",
+  "folders": {
+    "Starý_otec_Ján Novák": [3],
+    "Stará mama_Anna Nováková": [4],
+    "Naši_spoločné": [3, 4]
+  }
+}
